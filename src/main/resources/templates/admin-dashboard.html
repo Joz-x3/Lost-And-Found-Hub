@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Verification Dashboard - Lost &amp; Found Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+    <h3 class="mb-4">Administrator Verification Dashboard</h3>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-warning text-dark fw-bold">
+            Pending Ownership Claims (<span th:text="${#lists.size(pendingClaims)}">0</span>)
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Found Item</th>
+                    <th>Claimant</th>
+                    <th>Roll No</th>
+                    <th>Submitted</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(pendingClaims)}">
+                    <td colspan="6" class="text-center py-4 text-muted">No pending claims to review.</td>
+                </tr>
+                <tr th:each="c : ${pendingClaims}">
+                    <td th:text="${c.id}">1</td>
+                    <td class="fw-semibold" th:text="${c.foundItem.title}">Wallet</td>
+                    <td th:text="${c.claimant.fullName}">Arjun</td>
+                    <td th:text="${c.claimantRollNo}">21CS045</td>
+                    <td th:text="${#temporals.format(c.submittedAt, 'dd MMM HH:mm')}">Time</td>
+                    <td>
+                        <a th:href="@{/admin/claims/{id}(id=${c.id})}" class="btn btn-sm btn-primary">
+                            Verify Ownership
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-dark text-white">
+            Found Items Custody &amp; Handover Tracking
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Item</th>
+                    <th>Location</th>
+                    <th>Custody Desk</th>
+                    <th>Status</th>
+                    <th>Handover Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${foundItems}">
+                    <td class="fw-semibold" th:text="${item.title}">Wallet</td>
+                    <td th:text="${item.foundLocation}">Library</td>
+                    <td th:text="${item.custodyDesk}">Library Admin Counter</td>
+                    <td>
+                        <span class="badge bg-secondary" th:text="${item.status}">FOUND</span>
+                    </td>
+                    <td>
+                        <form th:if="${item.status == 'VERIFIED'}"
+                              th:action="@{/admin/found-items/{id}/return(id=${item.id})}"
+                              method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success"
+                                    onclick="return confirm('Confirm physical ID check and mark item as RETURNED?');">
+                                Mark Returned
+                            </button>
+                        </form>
+                        <span th:if="${item.status == 'RETURNED'}" class="text-success small fw-semibold">Completed</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

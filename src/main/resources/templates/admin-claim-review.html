@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Claim - Lost &amp; Found Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Side-by-Side Ownership Verification</h3>
+        <a th:href="@{/admin/dashboard}" class="btn btn-secondary">Back to Admin Dashboard</a>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-warning h-100">
+                <div class="card-header bg-warning text-dark fw-bold">
+                    Confidential Item Record (Private Notes)
+                </div>
+                <div class="card-body">
+                    <p><strong>Item:</strong> <span th:text="${claim.foundItem.title}"></span></p>
+                    <p><strong>Category:</strong> <span th:text="${claim.foundItem.category}"></span></p>
+                    <p><strong>Custody Desk:</strong> <span th:text="${claim.foundItem.custodyDesk}"></span></p>
+                    <hr>
+                    <p class="fw-bold mb-1">Stored Private Verification Clues:</p>
+                    <p class="p-3 bg-light border rounded" th:text="${claim.foundItem.privateVerificationNotes}"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-primary h-100">
+                <div class="card-header bg-primary text-white fw-bold">
+                    Claimant's Submitted Proof
+                </div>
+                <div class="card-body">
+                    <p><strong>Claimant Name:</strong> <span th:text="${claim.claimant.fullName}"></span></p>
+                    <p><strong>Email:</strong> <span th:text="${claim.claimant.email}"></span></p>
+                    <p><strong>Roll Number / ID:</strong> <span th:text="${claim.claimantRollNo}"></span></p>
+                    <hr>
+                    <p class="fw-bold mb-1">Claimant's Verification Answer:</p>
+                    <p class="p-3 bg-light border rounded" th:text="${claim.verificationAnswer}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <form th:action="@{/admin/claims/{id}/approve(id=${claim.id})}" method="post">
+                        <div class="mb-2">
+                            <input type="text" name="remarks" class="form-control"
+                                   placeholder="Approval remarks (e.g., Collect from Library Admin Counter with College ID)" />
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Approve Claim &amp; Notify Claimant</button>
+                    </form>
+                </div>
+                <div class="col-md-6">
+                    <form th:action="@{/admin/claims/{id}/reject(id=${claim.id})}" method="post">
+                        <div class="mb-2">
+                            <input type="text" name="remarks" class="form-control"
+                                   placeholder="Rejection reason (e.g., Identifying details do not match)" />
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Reject Claim</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

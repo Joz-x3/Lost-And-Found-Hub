@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/dashboard}">Lost &amp; Found Hub</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/found-items}">Found Items</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/lost-items}">Lost Items</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/claims/my}">My Claims</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','STAFF')">
+                    <a class="nav-link fw-semibold text-warning" th:href="@{/admin/dashboard}">Admin Verification</a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-2" th:if="${currentUser != null}">
+                <a th:href="@{/notifications}" class="btn btn-outline-light btn-sm position-relative">
+                    Alerts
+                    <span th:if="${unreadNotifications > 0}"
+                          th:text="${unreadNotifications}"
+                          class="badge bg-danger ms-1">0</span>
+                </a>
+                <span class="text-white small me-2">
+                    <span th:text="${currentUser.fullName}">User</span>
+                    (<span th:text="${currentUser.role}">STUDENT</span>)
+                </span>
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-light btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

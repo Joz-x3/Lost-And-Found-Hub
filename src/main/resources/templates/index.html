@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost &amp; Found Hub - Campus Management Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <span class="navbar-brand fw-bold">LOST AND FOUND HUB</span>
+        <div>
+            <a th:href="@{/login}" class="btn btn-outline-light btn-sm me-2">Login</a>
+            <a th:href="@{/register}" class="btn btn-light btn-sm">Register</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="row justify-content-center text-center mb-5">
+        <div class="col-lg-8">
+            <span class="badge bg-primary mb-2">Smart Verified Campus Platform</span>
+            <h1 class="display-5 fw-bold text-dark">Report it. Find it. Verify it. Return it.</h1>
+            <p class="lead text-muted mt-3">
+                A centralized campus lost-and-found registry connecting students, faculty, and campus administrators
+                with privacy-preserving listings and confidential ownership verification.
+            </p>
+            <div class="mt-4">
+                <a th:href="@{/login}" class="btn btn-primary btn-lg me-2">Sign In to Portal</a>
+                <a th:href="@{/register}" class="btn btn-outline-primary btn-lg">Create Campus Account</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">1. Dual Reporting</h5>
+                    <p class="card-text text-muted">
+                        Report misplaced belongings or register found items with campus zone, category, and date.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">2. Privacy-Preserving</h5>
+                    <p class="card-text text-muted">
+                        Public listings show only general details. Sensitive identifiers stay private for verification.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">3. Verified Handover</h5>
+                    <p class="card-text text-muted">
+                        Campus administrators compare claimant proof side by side before approving physical handover.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
