@@ -112,10 +112,4 @@ On first startup, `DataInitializer` seeds sample accounts and the *Lost Wallet* 
 
 ---
 
-## Team Members
 
-- **Beno Jacinth Raj N** (Team Lead)
-- **Indhumathi D**
-- **Hari S**
-- **Johith R**
-- **Abinaya**
