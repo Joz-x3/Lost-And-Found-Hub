@@ -12,12 +12,13 @@
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-8">
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
             <div class="card shadow-sm">
                 <div class="card-header bg-dark text-white">
                     <h5 class="mb-0" th:text="${pageTitle}">Register Found Item</h5>
                 </div>
                 <div class="card-body">
-                    <form th:action="@{/found-items/save}" th:object="${foundItem}" method="post">
+                    <form th:action="@{/found-items/save}" th:object="${foundItem}" method="post" enctype="multipart/form-data">
                         <div class="mb-3">
                             <label class="form-label">Item Title (Public)</label>
                             <input type="text" th:field="*{title}" class="form-control"
@@ -56,6 +57,11 @@
                             <label class="form-label">Public Recognition Description (Visible to All)</label>
                             <textarea th:field="*{publicDescription}" rows="2" class="form-control"
                                       placeholder="General exterior details only (do not include ID numbers or secret contents)" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Exterior Photo (Optional)</label>
+                            <input type="file" name="imageFile" accept="image/*" class="form-control" />
+                            <small class="text-muted">Upload a clear exterior photo only. Do not photograph sensitive ID numbers or private contents (max 5MB).</small>
                         </div>
                         <div class="mb-3 p-3 bg-warning-subtle border border-warning rounded">
                             <label class="form-label fw-bold">Confidential Verification Notes (Admin Only)</label>

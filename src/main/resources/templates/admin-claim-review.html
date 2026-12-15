@@ -22,6 +22,10 @@
                     Confidential Item Record (Private Notes)
                 </div>
                 <div class="card-body">
+                    <div th:if="${claim.foundItem.imagePath != null}" class="mb-3 text-center">
+                        <img th:src="@{${claim.foundItem.imagePath}}" alt="Found item photo"
+                             class="img-fluid rounded border" style="max-height: 200px; object-fit: contain;">
+                    </div>
                     <p><strong>Item:</strong> <span th:text="${claim.foundItem.title}"></span></p>
                     <p><strong>Category:</strong> <span th:text="${claim.foundItem.category}"></span></p>
                     <p><strong>Custody Desk:</strong> <span th:text="${claim.foundItem.custodyDesk}"></span></p>

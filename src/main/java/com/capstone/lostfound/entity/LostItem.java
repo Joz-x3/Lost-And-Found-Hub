@@ -29,6 +29,8 @@ public class LostItem {
     @Column(nullable = false)
     private String status; // LOST, FOUND, RETURNED, CLOSED
 
+    private String imagePath;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reporter_id", nullable = false)
     private User reporter;
@@ -60,6 +62,9 @@ public class LostItem {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
 
     public User getReporter() { return reporter; }
     public void setReporter(User reporter) { this.reporter = reporter; }

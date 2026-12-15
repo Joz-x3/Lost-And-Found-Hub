@@ -19,6 +19,10 @@
                     <h5 class="mb-0" th:text="${item.title}">Item Details</h5>
                 </div>
                 <div class="card-body">
+                    <div th:if="${item.imagePath != null}" class="mb-3 text-center">
+                        <img th:src="@{${item.imagePath}}" alt="Found item exterior photo"
+                             class="img-fluid rounded border" style="max-height: 260px; object-fit: contain;">
+                    </div>
                     <p><strong>Category:</strong> <span th:text="${item.category}"></span></p>
                     <p><strong>Found Location:</strong> <span th:text="${item.foundLocation}"></span></p>
                     <p><strong>Date Found:</strong> <span th:text="${item.foundDate}"></span></p>

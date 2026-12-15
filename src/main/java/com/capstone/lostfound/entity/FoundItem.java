@@ -36,6 +36,8 @@ public class FoundItem {
     @Column(nullable = false)
     private String status; // FOUND, CLAIM_PENDING, VERIFIED, RETURNED
 
+    private String imagePath;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "finder_id", nullable = false)
     private User reportedBy;
@@ -73,6 +75,9 @@ public class FoundItem {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
 
     public User getReportedBy() { return reportedBy; }
     public void setReportedBy(User reportedBy) { this.reportedBy = reportedBy; }

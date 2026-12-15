@@ -59,6 +59,7 @@
             <table class="table table-hover table-striped mb-0 align-middle">
                 <thead class="table-dark">
                 <tr>
+                    <th>Photo</th>
                     <th>Item</th>
                     <th>Category</th>
                     <th>Public Description</th>
@@ -70,9 +71,14 @@
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(foundItems)}">
-                    <td colspan="7" class="text-center py-4 text-muted">No found items matching your search.</td>
+                    <td colspan="8" class="text-center py-4 text-muted">No found items matching your search.</td>
                 </tr>
                 <tr th:each="item : ${foundItems}">
+                    <td>
+                        <img th:if="${item.imagePath != null}" th:src="@{${item.imagePath}}"
+                             alt="Found item" class="img-thumbnail" style="width: 56px; height: 56px; object-fit: cover;">
+                        <span th:if="${item.imagePath == null}" class="text-muted small">—</span>
+                    </td>
                     <td class="fw-semibold" th:text="${item.title}">Brown Leather Wallet</td>
                     <td th:text="${item.category}">Wallet &amp; ID</td>
                     <td th:text="${item.publicDescription}">Public description</td>

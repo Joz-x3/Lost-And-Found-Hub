@@ -2,12 +2,14 @@ package com.capstone.lostfound.controller;
 
 import com.capstone.lostfound.entity.LostItem;
 import com.capstone.lostfound.entity.User;
+import com.capstone.lostfound.service.FileUploadService;
 import com.capstone.lostfound.service.LostItemService;
 import com.capstone.lostfound.service.UserService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -16,10 +18,14 @@ public class LostItemController {
 
     private final LostItemService lostItemService;
     private final UserService userService;
+    private final FileUploadService fileUploadService;
 
-    public LostItemController(LostItemService lostItemService, UserService userService) {
+    public LostItemController(LostItemService lostItemService,
+                              UserService userService,
+                              FileUploadService fileUploadService) {
         this.lostItemService = lostItemService;
         this.userService = userService;
+        this.fileUploadService = fileUploadService;
     }
 
     @GetMapping
@@ -45,26 +51,38 @@ public class LostItemController {
 
     @PostMapping("/save")
     public String saveLostItem(@ModelAttribute("lostItem") LostItem lostItem,
+                               @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
                                Authentication authentication,
                                RedirectAttributes redirectAttributes) {
         User currentUser = userService.findByEmail(authentication.getName())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        if (lostItem.getId() != null) {
-            LostItem existing = lostItemService.getLostItemById(lostItem.getId())
-                    .orElseThrow(() -> new RuntimeException("Lost item not found"));
-            existing.setTitle(lostItem.getTitle());
-            existing.setCategory(lostItem.getCategory());
-            existing.setDescription(lostItem.getDescription());
-            existing.setLostLocation(lostItem.getLostLocation());
-            existing.setLostDate(lostItem.getLostDate());
-            lostItemService.saveLostItem(existing);
-            redirectAttributes.addFlashAttribute("successMessage", "Lost item report updated.");
-        } else {
-            lostItem.setReporter(currentUser);
-            lostItem.setStatus("LOST");
-            lostItemService.saveLostItem(lostItem);
-            redirectAttributes.addFlashAttribute("successMessage", "Lost item report submitted to campus registry.");
+        try {
+            String uploadedPath = fileUploadService.saveImage(imageFile);
+
+            if (lostItem.getId() != null) {
+                LostItem existing = lostItemService.getLostItemById(lostItem.getId())
+                        .orElseThrow(() -> new RuntimeException("Lost item not found"));
+                existing.setTitle(lostItem.getTitle());
+                existing.setCategory(lostItem.getCategory());
+                existing.setDescription(lostItem.getDescription());
+                existing.setLostLocation(lostItem.getLostLocation());
+                existing.setLostDate(lostItem.getLostDate());
+                if (uploadedPath != null) {
+                    existing.setImagePath(uploadedPath);
+                }
+                lostItemService.saveLostItem(existing);
+                redirectAttributes.addFlashAttribute("successMessage", "Lost item report updated.");
+            } else {
+                lostItem.setReporter(currentUser);
+                lostItem.setStatus("LOST");
+                lostItem.setImagePath(uploadedPath);
+                lostItemService.saveLostItem(lostItem);
+                redirectAttributes.addFlashAttribute("successMessage", "Lost item report submitted to campus registry.");
+            }
+        } catch (RuntimeException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/lost-items/new";
         }
         return "redirect:/lost-items";
     }
