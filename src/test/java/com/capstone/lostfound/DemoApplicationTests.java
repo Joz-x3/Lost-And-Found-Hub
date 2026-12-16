@@ -133,4 +133,14 @@ class DemoApplicationTests {
         mockMvc.perform(get("/claims/my")).andExpect(status().isOk());
         mockMvc.perform(get("/notifications")).andExpect(status().isOk());
     }
+
+    @Test
+    void registrationRejectsShortNameAndAcceptsValidName() {
+        User shortNameUser = new User("Ab", "ab@college.edu", "pass123", "STUDENT", "CSE", "9999999999");
+        assertThrows(RuntimeException.class, () -> userService.registerUser(shortNameUser));
+
+        User validUser = new User("Abi", "abi@college.edu", "pass123", "STUDENT", "CSE", "9999999998");
+        User saved = userService.registerUser(validUser);
+        assertEquals("Abi", saved.getFullName());
+    }
 }

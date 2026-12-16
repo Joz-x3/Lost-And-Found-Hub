@@ -26,7 +26,9 @@
                     <form th:action="@{/register}" th:object="${user}" method="post">
                         <div class="mb-3">
                             <label class="form-label">Full Name</label>
-                            <input type="text" th:field="*{fullName}" class="form-control" required />
+                            <input type="text" th:field="*{fullName}" class="form-control"
+                                   minlength="3" pattern=".*\S.*\S.*\S.*"
+                                   title="Full name must be at least 3 characters." required />
                         </div>
                         <div class="mb-3">
                             <label class="form-label">College Email ID</label>

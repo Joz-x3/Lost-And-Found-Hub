@@ -20,6 +20,12 @@ public class UserService {
     }
 
     public User registerUser(User user) {
+        String trimmedName = user.getFullName() != null ? user.getFullName().trim() : "";
+        if (trimmedName.length() < 3) {
+            throw new RuntimeException("Full name must be at least 3 characters.");
+        }
+        user.setFullName(trimmedName);
+
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new RuntimeException("An account with this college email already exists.");
         }
