@@ -91,8 +91,13 @@
                         <span th:if="${item.status == 'RETURNED'}" class="badge bg-success">RETURNED</span>
                     </td>
                     <td class="text-center">
-                        <a th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-primary">
+                        <a th:if="${currentUser == null or item.reportedBy.id != currentUser.id}"
+                           th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-primary">
                             View &amp; Claim
+                        </a>
+                        <a th:if="${currentUser != null and item.reportedBy.id == currentUser.id}"
+                           th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-outline-secondary">
+                            Reported by You
                         </a>
                     </td>
                 </tr>

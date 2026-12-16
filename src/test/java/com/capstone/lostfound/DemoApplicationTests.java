@@ -71,6 +71,10 @@ class DemoApplicationTests {
         assertTrue(foundItemService.getActiveFoundItems().stream()
                 .anyMatch(f -> f.getId().equals(savedFound.getId())));
 
+        // Finder cannot claim their own registered found item
+        assertThrows(RuntimeException.class, () ->
+                claimService.submitClaim(savedFound.getId(), finder, "I found it", "STU-001"));
+
         // 2. Owner submits a claim
         ClaimRequest claim = claimService.submitClaim(
                 savedFound.getId(), owner, "CSE Dept logo on lock screen, serial XYZ123", "FAC-101");

@@ -79,7 +79,10 @@
                         <span th:if="${item.status == 'CLAIM_PENDING'}" class="badge bg-warning text-dark">CLAIM PENDING</span>
                     </td>
                     <td>
-                        <a th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-primary">View &amp; Claim</a>
+                        <a th:if="${currentUser == null or item.reportedBy.id != currentUser.id}"
+                           th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-primary">View &amp; Claim</a>
+                        <a th:if="${currentUser != null and item.reportedBy.id == currentUser.id}"
+                           th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-outline-secondary">Reported by You</a>
                     </td>
                 </tr>
                 </tbody>

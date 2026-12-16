@@ -40,6 +40,10 @@ public class ClaimService {
             throw new RuntimeException("This item has already been verified for an owner or returned.");
         }
 
+        if (foundItem.getReportedBy().getId().equals(claimant.getId())) {
+            throw new RuntimeException("You cannot claim an item that you registered as found.");
+        }
+
         boolean alreadyClaimed = claimRequestRepository.existsByFoundItemAndClaimantAndStatusIn(
                 foundItem, claimant, List.of("PENDING_VERIFICATION", "APPROVED"));
         if (alreadyClaimed) {
