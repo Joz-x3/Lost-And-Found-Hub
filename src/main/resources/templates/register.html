@@ -34,7 +34,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Password</label>
-                            <input type="password" th:field="*{password}" class="form-control" required />
+                            <div class="input-group">
+                                <input type="password" id="regPassword" th:field="*{password}" class="form-control" required />
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="togglePassword('regPassword', this)">Show</button>
+                            </div>
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
@@ -64,5 +68,17 @@
         </div>
     </div>
 </div>
+<script>
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = 'Hide';
+        } else {
+            input.type = 'password';
+            btn.textContent = 'Show';
+        }
+    }
+</script>
 </body>
 </html>
