@@ -17,7 +17,7 @@
             <h3 class="mb-0">Found Items Registry</h3>
             <small class="text-muted">Only public recognition details are shown. Sensitive identifiers are kept private for ownership verification.</small>
         </div>
-        <a th:href="@{/found-items/new}" class="btn btn-success">+ Register Found Item</a>
+        <a sec:authorize="!hasRole('ADMIN')" th:href="@{/found-items/new}" class="btn btn-success">+ Register Found Item</a>
     </div>
 
     <form th:action="@{/found-items}" method="get" class="card card-body shadow-sm mb-4">
@@ -91,11 +91,15 @@
                         <span th:if="${item.status == 'RETURNED'}" class="badge bg-success">RETURNED</span>
                     </td>
                     <td class="text-center">
-                        <a th:if="${currentUser == null or item.reportedBy.id != currentUser.id}"
+                        <a th:if="${currentUser != null and currentUser.role == 'ADMIN'}"
+                           th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-outline-primary">
+                            View Details
+                        </a>
+                        <a th:if="${(currentUser == null or currentUser.role != 'ADMIN') and (currentUser == null or item.reportedBy.id != currentUser.id)}"
                            th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-primary">
                             View &amp; Claim
                         </a>
-                        <a th:if="${currentUser != null and item.reportedBy.id == currentUser.id}"
+                        <a th:if="${currentUser != null and currentUser.role != 'ADMIN' and item.reportedBy.id == currentUser.id}"
                            th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-outline-secondary">
                             Reported by You
                         </a>

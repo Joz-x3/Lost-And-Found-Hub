@@ -40,6 +40,10 @@ public class ClaimService {
             throw new RuntimeException("This item has already been verified for an owner or returned.");
         }
 
+        if ("ADMIN".equals(claimant.getRole())) {
+            throw new RuntimeException("Administrators cannot submit ownership claims.");
+        }
+
         if (foundItem.getReportedBy().getId().equals(claimant.getId())) {
             throw new RuntimeException("You cannot claim an item that you registered as found.");
         }

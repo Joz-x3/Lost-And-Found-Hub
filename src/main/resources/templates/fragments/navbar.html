@@ -18,7 +18,7 @@
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/lost-items}">Lost Items</a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item" sec:authorize="!hasRole('ADMIN')">
                     <a class="nav-link" th:href="@{/claims/my}">My Claims</a>
                 </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','STAFF')">

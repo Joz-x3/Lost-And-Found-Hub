@@ -14,7 +14,7 @@
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="mb-0">Lost Item Reports</h3>
-        <a th:href="@{/lost-items/new}" class="btn btn-danger">+ Report Lost Item</a>
+        <a sec:authorize="!hasRole('ADMIN')" th:href="@{/lost-items/new}" class="btn btn-danger">+ Report Lost Item</a>
     </div>
 
     <form th:action="@{/lost-items}" method="get" class="card card-body shadow-sm mb-4">
