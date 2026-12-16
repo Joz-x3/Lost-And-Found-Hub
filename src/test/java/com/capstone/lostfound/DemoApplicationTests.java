@@ -9,15 +9,24 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @Transactional
 class DemoApplicationTests {
+
+    @Autowired
+    private MockMvc mockMvc;
 
     @Autowired
     private UserService userService;
@@ -104,5 +113,24 @@ class DemoApplicationTests {
 
         lostItemService.closeLostItem(saved.getId(), student);
         assertEquals("CLOSED", lostItemService.getLostItemById(saved.getId()).orElseThrow().getStatus());
+    }
+
+    @Test
+    @WithMockUser(username = "admin@college.edu", roles = {"ADMIN"})
+    void adminDashboardAndPagesRenderWithoutErrors() throws Exception {
+        mockMvc.perform(get("/admin/dashboard")).andExpect(status().isOk());
+        mockMvc.perform(get("/found-items")).andExpect(status().isOk());
+        mockMvc.perform(get("/lost-items")).andExpect(status().isOk());
+        mockMvc.perform(get("/notifications")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "arjun@college.edu", roles = {"STUDENT"})
+    void studentPagesRenderWithoutErrors() throws Exception {
+        mockMvc.perform(get("/dashboard")).andExpect(status().isOk());
+        mockMvc.perform(get("/found-items")).andExpect(status().isOk());
+        mockMvc.perform(get("/lost-items")).andExpect(status().isOk());
+        mockMvc.perform(get("/claims/my")).andExpect(status().isOk());
+        mockMvc.perform(get("/notifications")).andExpect(status().isOk());
     }
 }
