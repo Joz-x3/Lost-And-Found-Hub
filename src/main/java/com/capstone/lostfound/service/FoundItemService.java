@@ -25,8 +25,18 @@ public class FoundItemService {
         return foundItemRepository.findAllByOrderByCreatedAtDesc();
     }
 
+    public List<FoundItem> getActiveFoundItems() {
+        return foundItemRepository.findByStatusInOrderByCreatedAtDesc(List.of("FOUND", "CLAIM_PENDING"));
+    }
+
     public List<FoundItem> searchFoundItems(String keyword, String category, String location, String status) {
-        return foundItemRepository.searchFoundItems(keyword, category, location, status);
+        List<FoundItem> results = foundItemRepository.searchFoundItems(keyword, category, location, status);
+        if (status == null || status.isBlank()) {
+            return results.stream()
+                    .filter(item -> "FOUND".equals(item.getStatus()) || "CLAIM_PENDING".equals(item.getStatus()))
+                    .toList();
+        }
+        return results;
     }
 
     public List<FoundItem> getFoundItemsByFinder(User finder) {

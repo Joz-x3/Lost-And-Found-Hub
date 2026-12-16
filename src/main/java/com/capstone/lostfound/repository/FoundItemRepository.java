@@ -18,6 +18,8 @@ public interface FoundItemRepository extends JpaRepository<FoundItem, Long> {
 
     List<FoundItem> findByStatusOrderByCreatedAtDesc(String status);
 
+    List<FoundItem> findByStatusInOrderByCreatedAtDesc(List<String> statuses);
+
     @Query("SELECT f FROM FoundItem f WHERE " +
            "(:keyword IS NULL OR :keyword = '' OR LOWER(f.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(f.publicDescription) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
            "(:category IS NULL OR :category = '' OR f.category = :category) AND " +

@@ -39,7 +39,7 @@
         </div>
 
         <div class="col-md-6">
-            <div class="card shadow-sm" th:if="${item.status != 'RETURNED'}">
+            <div class="card shadow-sm" th:if="${item.status == 'FOUND' or item.status == 'CLAIM_PENDING'}">
                 <div class="card-header bg-primary text-white">
                     <h5 class="mb-0">Claim This Item (Ownership Verification)</h5>
                 </div>
@@ -58,6 +58,10 @@
                         <button type="submit" class="btn btn-primary w-100">Submit Ownership Claim</button>
                     </form>
                 </div>
+            </div>
+
+            <div class="alert alert-info" th:if="${item.status == 'VERIFIED'}">
+                Ownership of this item has been verified and is awaiting physical handover at the custody desk.
             </div>
 
             <div class="alert alert-success" th:if="${item.status == 'RETURNED'}">

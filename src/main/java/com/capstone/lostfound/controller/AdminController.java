@@ -28,6 +28,7 @@ public class AdminController {
     @GetMapping("/dashboard")
     public String adminDashboard(Model model) {
         model.addAttribute("pendingClaims", claimService.getPendingClaims());
+        model.addAttribute("approvedClaims", claimService.getApprovedClaimsReadyForHandover());
         model.addAttribute("allClaims", claimService.getAllClaims());
         model.addAttribute("foundItems", foundItemService.getAllFoundItems());
         model.addAttribute("lostItems", lostItemService.getAllLostItems());

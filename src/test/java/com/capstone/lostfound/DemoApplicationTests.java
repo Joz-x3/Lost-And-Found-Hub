@@ -1,13 +1,108 @@
 package com.capstone.lostfound;
 
+import com.capstone.lostfound.entity.ClaimRequest;
+import com.capstone.lostfound.entity.FoundItem;
+import com.capstone.lostfound.entity.LostItem;
+import com.capstone.lostfound.entity.User;
+import com.capstone.lostfound.service.*;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
 @SpringBootTest
+@Transactional
 class DemoApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
+    @Autowired
+    private UserService userService;
 
+    @Autowired
+    private LostItemService lostItemService;
+
+    @Autowired
+    private FoundItemService foundItemService;
+
+    @Autowired
+    private ClaimService claimService;
+
+    @Autowired
+    private NotificationService notificationService;
+
+    @Test
+    void allRolesAreSeededAndAvailable() {
+        assertEquals("STUDENT", userService.findByEmail("arjun@college.edu").orElseThrow().getRole());
+        assertEquals("FACULTY", userService.findByEmail("faculty@college.edu").orElseThrow().getRole());
+        assertEquals("STAFF", userService.findByEmail("staff@college.edu").orElseThrow().getRole());
+        assertEquals("ADMIN", userService.findByEmail("admin@college.edu").orElseThrow().getRole());
+    }
+
+    @Test
+    void endToEndClaimVerificationAndHandoverRemovesItemFromActiveListings() {
+        User owner = userService.findByEmail("faculty@college.edu").orElseThrow();
+        User finder = userService.findByEmail("priya@college.edu").orElseThrow();
+
+        // 1. Finder registers a found item with confidential notes
+        FoundItem found = new FoundItem();
+        found.setTitle("Test Faculty Tablet");
+        found.setCategory("Electronics");
+        found.setPublicDescription("Grey tablet found in Seminar Hall");
+        found.setFoundLocation("Seminar Hall 1");
+        found.setFoundDate(LocalDate.now());
+        found.setPrivateVerificationNotes("Lock screen shows CSE Dept logo, serial XYZ123");
+        found.setCustodyDesk("Library Admin Counter");
+        found.setReportedBy(finder);
+        FoundItem savedFound = foundItemService.saveFoundItem(found);
+
+        assertTrue(foundItemService.getActiveFoundItems().stream()
+                .anyMatch(f -> f.getId().equals(savedFound.getId())));
+
+        // 2. Owner submits a claim
+        ClaimRequest claim = claimService.submitClaim(
+                savedFound.getId(), owner, "CSE Dept logo on lock screen, serial XYZ123", "FAC-101");
+        assertEquals("PENDING_VERIFICATION", claim.getStatus());
+
+        // 3. Duplicate active claim by same owner is rejected
+        assertThrows(RuntimeException.class, () ->
+                claimService.submitClaim(savedFound.getId(), owner, "Duplicate", "FAC-101"));
+
+        // 4. Admin/Staff approves claim -> status becomes VERIFIED and disappears from active public list
+        claimService.approveClaim(claim.getId(), "Verified at desk");
+        FoundItem afterApproval = foundItemService.getFoundItemById(savedFound.getId()).orElseThrow();
+        assertEquals("VERIFIED", afterApproval.getStatus());
+        assertFalse(foundItemService.getActiveFoundItems().stream()
+                .anyMatch(f -> f.getId().equals(savedFound.getId())));
+
+        // 5. Staff completes physical handover -> status becomes RETURNED and notifications are sent
+        claimService.markItemReturned(savedFound.getId());
+        FoundItem afterReturn = foundItemService.getFoundItemById(savedFound.getId()).orElseThrow();
+        assertEquals("RETURNED", afterReturn.getStatus());
+        assertTrue(notificationService.getUserNotifications(owner).stream()
+                .anyMatch(n -> n.getMessage().contains("RETURNED")));
+    }
+
+    @Test
+    void lostItemReportSearchAndCloseWorkflow() {
+        User student = userService.findByEmail("arjun@college.edu").orElseThrow();
+
+        LostItem lost = new LostItem();
+        lost.setTitle("Test Blue Umbrella");
+        lost.setCategory("Accessories");
+        lost.setDescription("Compact blue umbrella");
+        lost.setLostLocation("Cafeteria");
+        lost.setLostDate(LocalDate.now());
+        lost.setReporter(student);
+        LostItem saved = lostItemService.saveLostItem(lost);
+
+        List<LostItem> found = lostItemService.searchLostItems("Umbrella", "Accessories", "Cafeteria", "LOST");
+        assertFalse(found.isEmpty());
+
+        lostItemService.closeLostItem(saved.getId(), student);
+        assertEquals("CLOSED", lostItemService.getLostItemById(saved.getId()).orElseThrow().getStatus());
+    }
 }

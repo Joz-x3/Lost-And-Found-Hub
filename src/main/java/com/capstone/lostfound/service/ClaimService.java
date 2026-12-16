@@ -36,8 +36,8 @@ public class ClaimService {
         FoundItem foundItem = foundItemRepository.findById(foundItemId)
                 .orElseThrow(() -> new RuntimeException("Found item not found with id: " + foundItemId));
 
-        if ("RETURNED".equals(foundItem.getStatus())) {
-            throw new RuntimeException("This item has already been returned to its owner.");
+        if ("RETURNED".equals(foundItem.getStatus()) || "VERIFIED".equals(foundItem.getStatus())) {
+            throw new RuntimeException("This item has already been verified for an owner or returned.");
         }
 
         boolean alreadyClaimed = claimRequestRepository.existsByFoundItemAndClaimantAndStatusIn(
@@ -58,9 +58,14 @@ public class ClaimService {
 
         ClaimRequest saved = claimRequestRepository.save(claim);
 
-        // Notify admins about the new claim
+        // Notify admins and office staff about the new claim
         for (User admin : userRepository.findByRole("ADMIN")) {
             notificationService.notifyUser(admin,
+                    "New ownership claim submitted by " + claimant.getFullName() +
+                    " for item: " + foundItem.getTitle());
+        }
+        for (User staff : userRepository.findByRole("STAFF")) {
+            notificationService.notifyUser(staff,
                     "New ownership claim submitted by " + claimant.getFullName() +
                     " for item: " + foundItem.getTitle());
         }
@@ -153,6 +158,10 @@ public class ClaimService {
 
     public List<ClaimRequest> getPendingClaims() {
         return claimRequestRepository.findByStatusOrderBySubmittedAtDesc("PENDING_VERIFICATION");
+    }
+
+    public List<ClaimRequest> getApprovedClaimsReadyForHandover() {
+        return claimRequestRepository.findByStatusOrderBySubmittedAtDesc("APPROVED");
     }
 
     public Optional<ClaimRequest> getClaimById(Long id) {

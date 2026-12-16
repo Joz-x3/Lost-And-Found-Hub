@@ -50,7 +50,7 @@
 
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Recent Found Items on Campus</h5>
+            <h5 class="mb-0">Active Found Items on Campus</h5>
             <a th:href="@{/found-items}" class="btn btn-sm btn-outline-light">Search All Found Items</a>
         </div>
         <div class="card-body p-0">
@@ -60,29 +60,99 @@
                     <th>Title</th>
                     <th>Category</th>
                     <th>Found Location</th>
-                    <th>Date</th>
+                    <th>Custody Desk</th>
                     <th>Status</th>
                     <th>Action</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(recentFoundItems)}">
-                    <td colspan="6" class="text-center py-4 text-muted">No found items listed yet.</td>
+                    <td colspan="6" class="text-center py-4 text-muted">No active found items on campus right now.</td>
                 </tr>
                 <tr th:each="item : ${recentFoundItems}">
                     <td class="fw-semibold" th:text="${item.title}">Wallet</td>
                     <td th:text="${item.category}">Wallet &amp; ID</td>
                     <td th:text="${item.foundLocation}">Library</td>
-                    <td th:text="${item.foundDate}">2026-12-15</td>
+                    <td th:text="${item.custodyDesk}">Library Admin Counter</td>
                     <td>
-                        <span class="badge bg-info text-dark" th:text="${item.status}">FOUND</span>
+                        <span th:if="${item.status == 'FOUND'}" class="badge bg-primary">FOUND</span>
+                        <span th:if="${item.status == 'CLAIM_PENDING'}" class="badge bg-warning text-dark">CLAIM PENDING</span>
                     </td>
                     <td>
-                        <a th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-primary">View / Claim</a>
+                        <a th:href="@{/found-items/{id}(id=${item.id})}" class="btn btn-sm btn-primary">View &amp; Claim</a>
                     </td>
                 </tr>
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Items I Found &amp; Deposited</h6>
+                    <a th:href="@{/found-items/new}" class="btn btn-sm btn-light">+ Register</a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th>Custody Desk</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(myFoundItems)}">
+                            <td colspan="3" class="text-center py-3 text-muted">You haven't registered any found items.</td>
+                        </tr>
+                        <tr th:each="f : ${myFoundItems}">
+                            <td class="fw-semibold" th:text="${f.title}">Wallet</td>
+                            <td th:text="${f.custodyDesk}">Library Admin Counter</td>
+                            <td>
+                                <span class="badge bg-secondary" th:text="${f.status}">FOUND</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">My Ownership Claims</h6>
+                    <a th:href="@{/claims/my}" class="btn btn-sm btn-light">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th>Custody Desk</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(myClaims)}">
+                            <td colspan="3" class="text-center py-3 text-muted">No claims submitted yet.</td>
+                        </tr>
+                        <tr th:each="c : ${myClaims}">
+                            <td class="fw-semibold" th:text="${c.foundItem.title}">Wallet</td>
+                            <td th:text="${c.foundItem.custodyDesk}">Library Admin Counter</td>
+                            <td>
+                                <span th:if="${c.status == 'PENDING_VERIFICATION'}" class="badge bg-warning text-dark">PENDING</span>
+                                <span th:if="${c.status == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                                <span th:if="${c.status == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                                <span th:if="${c.status == 'RETURNED'}" class="badge bg-info text-dark">RETURNED</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>

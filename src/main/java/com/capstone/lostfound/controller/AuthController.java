@@ -75,7 +75,7 @@ public class AuthController {
         model.addAttribute("myLostItems", lostItemService.getLostItemsByReporter(currentUser));
         model.addAttribute("myFoundItems", foundItemService.getFoundItemsByFinder(currentUser));
         model.addAttribute("myClaims", claimService.getClaimsByClaimant(currentUser));
-        model.addAttribute("recentFoundItems", foundItemService.getAllFoundItems());
+        model.addAttribute("recentFoundItems", foundItemService.getActiveFoundItems());
         return "dashboard";
     }
 }

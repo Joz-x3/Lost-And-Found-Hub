@@ -52,6 +52,45 @@
     </div>
 
     <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-dark fw-bold">
+            Verified Claims — Ready for Physical Handover (<span th:text="${#lists.size(approvedClaims)}">0</span>)
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                <tr>
+                    <th>Found Item</th>
+                    <th>Verified Owner</th>
+                    <th>Roll No / ID</th>
+                    <th>Custody Desk</th>
+                    <th>Physical Handover</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(approvedClaims)}">
+                    <td colspan="5" class="text-center py-4 text-muted">No verified items awaiting pickup.</td>
+                </tr>
+                <tr th:each="ac : ${approvedClaims}">
+                    <td class="fw-semibold" th:text="${ac.foundItem.title}">Wallet</td>
+                    <td th:text="${ac.claimant.fullName}">Arjun Kumar</td>
+                    <td th:text="${ac.claimantRollNo}">21CS045</td>
+                    <td th:text="${ac.foundItem.custodyDesk}">Library Admin Counter</td>
+                    <td>
+                        <form th:action="@{/admin/found-items/{id}/return(id=${ac.foundItem.id})}"
+                              method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success"
+                                    onclick="return confirm('Confirm physical College ID check and mark item as RETURNED?');">
+                                Confirm ID &amp; Mark Returned
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
         <div class="card-header bg-dark text-white">
             Found Items Custody &amp; Handover Tracking
         </div>
