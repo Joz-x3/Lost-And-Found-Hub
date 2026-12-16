@@ -129,6 +129,31 @@ class DemoApplicationTests {
     }
 
     @Test
+    @WithMockUser(username = "staff@college.edu", roles = {"STAFF"})
+    void staffDeskAndVerifyOwnershipPageRenderWithoutErrors() throws Exception {
+        User finder = userService.findByEmail("staff@college.edu").orElseThrow();
+        User owner = userService.findByEmail("arjun@college.edu").orElseThrow();
+
+        FoundItem item = new FoundItem();
+        item.setTitle("Staff Test Item");
+        item.setCategory("Keys");
+        item.setPublicDescription("Silver key");
+        item.setFoundLocation("Library");
+        item.setFoundDate(LocalDate.now());
+        item.setPrivateVerificationNotes("Tag 101");
+        item.setCustodyDesk("Library Desk");
+        item.setReportedBy(finder);
+        FoundItem saved = foundItemService.saveFoundItem(item);
+
+        ClaimRequest claim = claimService.submitClaim(saved.getId(), owner, "Tag 101", "21CS045");
+
+        mockMvc.perform(get("/admin/dashboard")).andExpect(status().isOk());
+        mockMvc.perform(get("/admin/claims/" + claim.getId())).andExpect(status().isOk());
+        mockMvc.perform(get("/found-items/new")).andExpect(status().isOk());
+        mockMvc.perform(get("/found-items/" + saved.getId())).andExpect(status().isOk());
+    }
+
+    @Test
     @WithMockUser(username = "arjun@college.edu", roles = {"STUDENT"})
     void studentPagesRenderWithoutErrors() throws Exception {
         mockMvc.perform(get("/dashboard")).andExpect(status().isOk());

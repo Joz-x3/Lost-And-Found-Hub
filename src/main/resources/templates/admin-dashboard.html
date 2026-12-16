@@ -12,7 +12,13 @@
 <div class="container">
     <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
 
-    <h3 class="mb-4">Administrator Verification Dashboard</h3>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0" th:text="${currentUser != null and currentUser.role == 'STAFF' ? 'Staff Custody &amp; Verification Desk' : 'Administrator Verification Dashboard'}">
+            Administrator Verification Dashboard
+        </h3>
+        <a th:if="${currentUser != null and currentUser.role == 'STAFF'}"
+           th:href="@{/found-items/new}" class="btn btn-success">+ Register Found Item</a>
+    </div>
 
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-warning text-dark fw-bold">
